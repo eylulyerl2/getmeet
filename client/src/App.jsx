@@ -1,5 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 
+import Layout from "./components/Layout.jsx";
+
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
@@ -16,22 +18,24 @@ import NotFoundPage from "./pages/NotFoundPage.jsx";
 function App() {
   return (
     <Routes>
-      {/* Public pages */}
+      {/* Public pages: shown on their own, without the sidebar */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
-      {/* Employee pages */}
-      <Route path="/" element={<DashboardPage />} />
-      <Route path="/meetings" element={<MeetingsPage />} />
-      <Route path="/meetings/new" element={<NewMeetingPage />} />
-      <Route path="/meetings/:id" element={<MeetingDetailPage />} />
-      <Route path="/rooms" element={<RoomsPage />} />
-      <Route path="/action-items" element={<ActionItemsPage />} />
-      <Route path="/profile" element={<ProfilePage />} />
+      {/* Pages inside the app layout (top bar + sidebar) */}
+      <Route element={<Layout />}>
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/meetings" element={<MeetingsPage />} />
+        <Route path="/meetings/new" element={<NewMeetingPage />} />
+        <Route path="/meetings/:id" element={<MeetingDetailPage />} />
+        <Route path="/rooms" element={<RoomsPage />} />
+        <Route path="/action-items" element={<ActionItemsPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
 
-      {/* Admin pages */}
-      <Route path="/admin/rooms" element={<ManageRoomsPage />} />
-      <Route path="/admin/users" element={<ManageUsersPage />} />
+        {/* Admin pages */}
+        <Route path="/admin/rooms" element={<ManageRoomsPage />} />
+        <Route path="/admin/users" element={<ManageUsersPage />} />
+      </Route>
 
       {/* Any other address */}
       <Route path="*" element={<NotFoundPage />} />
