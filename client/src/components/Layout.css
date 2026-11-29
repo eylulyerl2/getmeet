@@ -127,3 +127,22 @@
 .content p {
   color: var(--ink-2);
 }
+/* ---------- Log out button ---------- */
+
+.logout-btn {
+  margin-left: 6px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}

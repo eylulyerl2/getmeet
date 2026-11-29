@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   CalendarDays,
@@ -8,12 +8,10 @@ import {
   User,
   ShieldCheck,
   Users,
+  LogOut,
 } from "lucide-react";
+import { useAuth } from "../context/auth-context";
 import "./Layout.css";
-
-// Temporary user until login is connected to the backend.
-// Change role to "employee" to see the sidebar without the Admin links.
-const currentUser = { name: "Eylül Yerli", role: "admin" };
 
 const employeeLinks = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -29,12 +27,14 @@ const adminLinks = [
   { to: "/admin/users", label: "Manage Users", icon: Users },
 ];
 
-// "Eylül Yerli" -> "EY"
+// "Eylül Yerli" -> "EY" (at most two letters)
 function getInitials(name) {
   return name
     .split(" ")
+    .filter(Boolean)
     .map((part) => part[0])
     .join("")
+    .slice(0, 2)
     .toUpperCase();
 }
 
@@ -49,7 +49,16 @@ function SidebarLink({ link }) {
 }
 
 function Layout() {
-  const isAdmin = currentUser.role === "admin";
+  // ProtectedRoute only shows this layout when a user is logged in,
+  // so "user" is always available here.
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const isAdmin = user.role === "admin";
+
+  function handleLogout() {
+    logout();
+    navigate("/login", { replace: true });
+  }
 
   return (
     <div className="layout">
@@ -60,11 +69,17 @@ function Layout() {
         </div>
 
         <div className="user">
-          <div className="avatar">{getInitials(currentUser.name)}</div>
+          <div className="avatar">{getInitials(user.name)}</div>
           <div>
-            <div className="user-name">{currentUser.name}</div>
-            <div className="user-role">{isAdmin ? "Admin" : "Employee"}</div>
+            <div className="user-name">{user.name}</div>
+            <div className="user-role">
+              {isAdmin ? "Admin" : "Employee"}
+              {user.departmentName ? " · " + user.departmentName : ""}
+            </div>
           </div>
+          <button type="button" className="logout-btn" onClick={handleLogout} title="Log out">
+            <LogOut size={18} />
+          </button>
         </div>
       </header>
 
