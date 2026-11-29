@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/auth-context";
 import "./AuthPages.css";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -22,30 +23,47 @@ function validate(values) {
 }
 
 function LoginPage() {
+  const { user, login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [values, setValues] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState("");
+  const [serverError, setServerError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  // The page the user tried to open before being sent to login (or the dashboard)
+  const redirectTo = location.state?.from?.pathname || "/";
+
+  // Already logged in: no need to see the login form
+  if (user) {
+    return <Navigate to={redirectTo} replace />;
+  }
 
   function handleChange(event) {
     const { name, value } = event.target;
     setValues((prev) => ({ ...prev, [name]: value }));
     // Remove the error of this field while the user is typing
     setErrors((prev) => ({ ...prev, [name]: undefined }));
+    setServerError("");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const newErrors = validate(values);
     setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
 
-    if (Object.keys(newErrors).length > 0) {
-      setMessage("");
-      return;
+    setSubmitting(true);
+    try {
+      await login(values.email.trim(), values.password);
+      navigate(redirectTo, { replace: true });
+    } catch (error) {
+      setServerError(error.message);
+    } finally {
+      setSubmitting(false);
     }
-
-    // TODO: send the email and password to POST /api/auth/login
-    setMessage("The form is valid. Login will work when the server is connected.");
   }
 
   return (
@@ -87,10 +105,10 @@ function LoginPage() {
             {errors.password && <p className="field-error">{errors.password}</p>}
           </div>
 
-          {message && <p className="form-message info">{message}</p>}
+          {serverError && <p className="form-message error">{serverError}</p>}
 
-          <button type="submit" className="btn-primary">
-            Log in
+          <button type="submit" className="btn-primary" disabled={submitting}>
+            {submitting ? "Logging in..." : "Log in"}
           </button>
         </form>
 
