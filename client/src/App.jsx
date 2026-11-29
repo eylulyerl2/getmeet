@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 
 import Layout from "./components/Layout.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
@@ -22,19 +23,24 @@ function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
-      {/* Pages inside the app layout (top bar + sidebar) */}
-      <Route element={<Layout />}>
-        <Route path="/" element={<DashboardPage />} />
-        <Route path="/meetings" element={<MeetingsPage />} />
-        <Route path="/meetings/new" element={<NewMeetingPage />} />
-        <Route path="/meetings/:id" element={<MeetingDetailPage />} />
-        <Route path="/rooms" element={<RoomsPage />} />
-        <Route path="/action-items" element={<ActionItemsPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
+      {/* Everything below needs a logged-in user */}
+      <Route element={<ProtectedRoute />}>
+        {/* Pages inside the app layout (top bar + sidebar) */}
+        <Route element={<Layout />}>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/meetings" element={<MeetingsPage />} />
+          <Route path="/meetings/new" element={<NewMeetingPage />} />
+          <Route path="/meetings/:id" element={<MeetingDetailPage />} />
+          <Route path="/rooms" element={<RoomsPage />} />
+          <Route path="/action-items" element={<ActionItemsPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
 
-        {/* Admin pages */}
-        <Route path="/admin/rooms" element={<ManageRoomsPage />} />
-        <Route path="/admin/users" element={<ManageUsersPage />} />
+          {/* Admin pages: also need the admin role */}
+          <Route element={<ProtectedRoute role="admin" />}>
+            <Route path="/admin/rooms" element={<ManageRoomsPage />} />
+            <Route path="/admin/users" element={<ManageUsersPage />} />
+          </Route>
+        </Route>
       </Route>
 
       {/* Any other address */}

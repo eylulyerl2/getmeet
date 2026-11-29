@@ -1,12 +1,11 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/auth-context";
+import { apiRequest } from "../api";
 import "./AuthPages.css";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
-
-// Temporary list until departments come from the server
-const DEPARTMENTS = ["Sales", "Marketing", "Finance", "Product", "Human Resources", "IT"];
 
 function validate(values) {
   const errors = {};
@@ -36,7 +35,17 @@ function validate(values) {
   return errors;
 }
 
+// The server names the field "departmentId", the form names it "department"
+function toFormField(serverField) {
+  return serverField === "departmentId" ? "department" : serverField;
+}
+
 function RegisterPage() {
+  const { user, register } = useAuth();
+  const navigate = useNavigate();
+
+  const [departments, setDepartments] = useState([]);
+  const [departmentsError, setDepartmentsError] = useState("");
   const [values, setValues] = useState({
     name: "",
     email: "",
@@ -45,28 +54,56 @@ function RegisterPage() {
     confirmPassword: "",
   });
   const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState("");
+  const [serverError, setServerError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  // Load the department list from the server once, when the page opens
+  useEffect(() => {
+    apiRequest("/api/departments")
+      .then((data) => setDepartments(data.departments))
+      .catch(() => setDepartmentsError("Departments could not be loaded. Please refresh the page."));
+  }, []);
+
+  // Already logged in: no need to see the register form
+  if (user) {
+    return <Navigate to="/" replace />;
+  }
 
   function handleChange(event) {
     const { name, value } = event.target;
     setValues((prev) => ({ ...prev, [name]: value }));
     setErrors((prev) => ({ ...prev, [name]: undefined }));
+    setServerError("");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const newErrors = validate(values);
     setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
 
-    if (Object.keys(newErrors).length > 0) {
-      setMessage("");
-      return;
+    setSubmitting(true);
+    try {
+      // confirmPassword is only checked here and is not sent to the server
+      await register({
+        name: values.name.trim(),
+        email: values.email.trim(),
+        departmentId: Number(values.department),
+        password: values.password,
+      });
+      navigate("/", { replace: true });
+    } catch (error) {
+      // Show field errors from the server under the matching inputs
+      const fieldErrors = {};
+      error.fields.forEach((item) => {
+        fieldErrors[toFormField(item.field)] = item.message;
+      });
+      setErrors(fieldErrors);
+      setServerError(error.message);
+    } finally {
+      setSubmitting(false);
     }
-
-    // TODO: send name, email, department and password to POST /api/auth/register
-    // (confirmPassword is only checked here and is not sent to the server)
-    setMessage("The form is valid. Registration will work when the server is connected.");
   }
 
   return (
@@ -121,13 +158,14 @@ function RegisterPage() {
               onChange={handleChange}
             >
               <option value="">Choose a department</option>
-              {DEPARTMENTS.map((department) => (
-                <option key={department} value={department}>
-                  {department}
+              {departments.map((department) => (
+                <option key={department.id} value={department.id}>
+                  {department.name}
                 </option>
               ))}
             </select>
             {errors.department && <p className="field-error">{errors.department}</p>}
+            {departmentsError && <p className="field-error">{departmentsError}</p>}
           </div>
 
           <div className={`field ${errors.password ? "has-error" : ""}`}>
@@ -160,10 +198,10 @@ function RegisterPage() {
             {errors.confirmPassword && <p className="field-error">{errors.confirmPassword}</p>}
           </div>
 
-          {message && <p className="form-message info">{message}</p>}
+          {serverError && <p className="form-message error">{serverError}</p>}
 
-          <button type="submit" className="btn-primary">
-            Create account
+          <button type="submit" className="btn-primary" disabled={submitting}>
+            {submitting ? "Creating account..." : "Create account"}
           </button>
         </form>
 
