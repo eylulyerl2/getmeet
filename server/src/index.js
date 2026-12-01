@@ -4,6 +4,8 @@ import cors from "cors";
 import { pool } from "./db.js";
 import authRouter from "./routes/auth.js";
 import departmentsRouter from "./routes/departments.js";
+import locationsRouter from "./routes/locations.js";
+import adminRouter from "./routes/admin.js";
 
 const app = express();
 
@@ -27,6 +29,8 @@ app.get("/api/health", async (req, res) => {
 // API routes
 app.use("/api/auth", authRouter);
 app.use("/api/departments", departmentsRouter);
+app.use("/api/locations", locationsRouter);
+app.use("/api/admin", adminRouter);
 
 // Any other address under the API
 app.use((req, res) => {
