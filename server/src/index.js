@@ -6,6 +6,8 @@ import authRouter from "./routes/auth.js";
 import departmentsRouter from "./routes/departments.js";
 import meetingsRouter from "./routes/meetings.js";
 import roomsRouter from "./routes/rooms.js";
+import locationsRouter from "./routes/locations.js";
+import adminRouter from "./routes/admin.js";
 
 const app = express();
 
@@ -31,6 +33,8 @@ app.use("/api/auth", authRouter);
 app.use("/api/departments", departmentsRouter);
 app.use("/api/meetings", meetingsRouter);
 app.use("/api/rooms", roomsRouter);
+app.use("/api/locations", locationsRouter);
+app.use("/api/admin", adminRouter);
 
 // Any other address under the API
 app.use((req, res) => {
