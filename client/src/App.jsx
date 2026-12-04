@@ -9,6 +9,7 @@ import DashboardPage from "./pages/DashboardPage.jsx";
 import MeetingsPage from "./pages/MeetingsPage.jsx";
 import NewMeetingPage from "./pages/NewMeetingPage.jsx";
 import MeetingDetailPage from "./pages/MeetingDetailPage.jsx";
+import EditMeetingPage from "./pages/EditMeetingPage.jsx";
 import RoomsPage from "./pages/RoomsPage.jsx";
 import ActionItemsPage from "./pages/ActionItemsPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
@@ -31,6 +32,7 @@ function App() {
           <Route path="/meetings" element={<MeetingsPage />} />
           <Route path="/meetings/new" element={<NewMeetingPage />} />
           <Route path="/meetings/:id" element={<MeetingDetailPage />} />
+          <Route path="/meetings/:id/edit" element={<EditMeetingPage />} />
           <Route path="/rooms" element={<RoomsPage />} />
           <Route path="/action-items" element={<ActionItemsPage />} />
           <Route path="/profile" element={<ProfilePage />} />

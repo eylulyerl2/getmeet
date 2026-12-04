@@ -1,0 +1,175 @@
+/* ==========================================================
+   Rooms page (all employees)
+   ========================================================== */
+
+.rooms-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  background: var(--white);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  margin: 20px 0;
+}
+
+.rooms-filter label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+  margin-bottom: 6px;
+}
+
+.rooms-filter input[type="number"],
+.rooms-filter input[type="date"],
+.rooms-filter input[type="time"] {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  outline: none;
+}
+
+.rooms-filter input:focus {
+  border-color: var(--teal-500);
+  box-shadow: 0 0 0 3px var(--teal-100);
+}
+
+.rooms-filter .capacity-input {
+  width: 100px;
+}
+
+.rooms-checks {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.rooms-checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-2);
+  margin: 0;
+}
+
+.rooms-time {
+  display: flex;
+  gap: 8px;
+}
+
+.rooms-clear {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  cursor: pointer;
+}
+
+.rooms-clear:hover {
+  border-color: var(--teal-500);
+}
+
+.rooms-note {
+  font-size: 13px;
+  color: var(--ink-3);
+  margin-bottom: 16px;
+}
+
+.rooms-error {
+  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--danger-bg);
+  color: var(--danger);
+  margin-bottom: 16px;
+}
+
+/* ---------- Buildings and floors ---------- */
+
+.rooms-building {
+  margin-bottom: 28px;
+}
+
+.rooms-building h2 {
+  font-size: 18px;
+  color: var(--teal-900);
+}
+
+.rooms-address {
+  font-size: 13px;
+  color: var(--ink-3);
+  margin-bottom: 12px;
+}
+
+.rooms-floor-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin: 14px 0 8px;
+}
+
+.rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+/* ---------- Room card ---------- */
+
+.room-card {
+  background: var(--white);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+
+.room-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.room-card-name {
+  font-weight: 600;
+}
+
+.room-card-capacity {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-bottom: 8px;
+}
+
+.room-equipment {
+  display: inline-block;
+  padding: 2px 8px;
+  margin: 0 4px 4px 0;
+  border-radius: 999px;
+  background: var(--blue-50);
+  color: var(--blue-700);
+  font-size: 12px;
+}
+
+.room-status {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.room-status.free {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.room-status.busy {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
