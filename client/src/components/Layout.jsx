@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet } from "react-router-dom";
 import {
   LayoutDashboard,
   CalendarDays,
@@ -52,13 +52,7 @@ function Layout() {
   // ProtectedRoute only shows this layout when a user is logged in,
   // so "user" is always available here.
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
   const isAdmin = user.role === "admin";
-
-  function handleLogout() {
-    logout();
-    navigate("/login", { replace: true });
-  }
 
   return (
     <div className="layout">
@@ -77,7 +71,7 @@ function Layout() {
               {user.departmentName ? " · " + user.departmentName : ""}
             </div>
           </div>
-          <button type="button" className="logout-btn" onClick={handleLogout} title="Log out">
+          <button type="button" className="logout-btn" onClick={logout} title="Log out">
             <LogOut size={18} />
           </button>
         </div>

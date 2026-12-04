@@ -37,9 +37,12 @@ export default function AuthProvider({ children }) {
     return data.user;
   }
 
+  // Log out with a full page load instead of only clearing the state.
+  // This clears everything the previous user had open, and ProtectedRoute does not
+  // remember their last page for the next person who logs in on this browser.
   function logout() {
     clearToken();
-    setUser(null);
+    window.location.replace("/login");
   }
 
   return (
