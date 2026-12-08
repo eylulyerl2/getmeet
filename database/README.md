@@ -17,6 +17,12 @@ You can use either Docker or a normal PostgreSQL installation.
 docker run --name getmeet-db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=getmeet123 -e POSTGRES_DB=getmeet -p 5433:5432 -v getmeet-data:/var/lib/postgresql/data --restart unless-stopped -d postgres:16
 ```
 
+If the container already exists (for example after a restart), start it with:
+
+```bash
+docker start getmeet-db
+```
+
 ### Option B: Installed PostgreSQL
 
 Create an empty database called `getmeet`:
@@ -29,19 +35,33 @@ psql -U postgres -c "CREATE DATABASE getmeet;"
 
 Run these from the project root (`getmeet/`).
 
-With Docker:
+### With Docker (Windows, macOS and Linux)
+
+Copy the files into the container, then run them there:
 
 ```bash
-docker exec -i getmeet-db psql -U postgres -d getmeet < database/schema.sql
-docker exec -i getmeet-db psql -U postgres -d getmeet < database/seed.sql
+docker cp database/schema.sql getmeet-db:/tmp/schema.sql
+docker cp database/seed.sql getmeet-db:/tmp/seed.sql
+docker exec getmeet-db psql -U postgres -d getmeet -f /tmp/schema.sql
+docker exec getmeet-db psql -U postgres -d getmeet -f /tmp/seed.sql
 ```
 
-With installed PostgreSQL:
+> **Why not `docker exec -i ... < database/schema.sql`?** Windows PowerShell does not support the `<` operator, and piping the file with `Get-Content` breaks Turkish characters (for example "Eylül" becomes "Eyl??l"). Copying the file with `docker cp` keeps the file exactly as it is and works the same on every system.
+
+### With installed PostgreSQL
 
 ```bash
 psql -U postgres -d getmeet -f database/schema.sql
 psql -U postgres -d getmeet -f database/seed.sql
 ```
+
+## 3. Check
+
+```bash
+docker exec getmeet-db psql -U postgres -d getmeet -c "SELECT name FROM users ORDER BY id;"
+```
+
+You should see 10 users, with Turkish characters shown correctly (Eylül Yerli, Nazlı Mutlu, Ayşe ...).
 
 ## Sample accounts
 
@@ -58,4 +78,4 @@ The other sample employees are Mehmet, Ayşe, Can, Zeynep, Elif and Burak (`firs
 
 ## Reset the database
 
-To start again with clean sample data, run both files again in the same order.
+To start again with clean sample data, run the four Docker commands in step 2 again (or both `psql -f` commands for an installed PostgreSQL). `schema.sql` deletes everything first, so the order matters: schema, then seed.
