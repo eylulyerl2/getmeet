@@ -5,6 +5,7 @@ import { apiRequest } from "../api";
 import { useAuth } from "../context/auth-context";
 import { formatDate, formatTimeRange } from "../utils/dates";
 import { TYPE_LABELS } from "../utils/meetings";
+import AgendaSection from "../components/AgendaSection.jsx";
 import "./MeetingDetailPage.css";
 
 function MeetingDetailPage() {
@@ -60,6 +61,10 @@ function MeetingDetailPage() {
   const isScheduled = meeting.status === "scheduled";
   const hasRoom = meeting.type !== "online";
   const hasPlatform = meeting.type !== "in_person";
+
+  // The agenda can be changed by the organizer until the meeting is over
+  const isOver = new Date(meeting.endTime) <= new Date();
+  const lengthMin = Math.round((new Date(meeting.endTime) - new Date(meeting.startTime)) / 60000);
 
   return (
     <section>
@@ -139,6 +144,12 @@ function MeetingDetailPage() {
           <p className="md-text">{meeting.briefing}</p>
         </div>
       )}
+
+      <AgendaSection
+        meetingId={meeting.id}
+        canEdit={isOrganizer && isScheduled && !isOver}
+        lengthMin={lengthMin}
+      />
 
       {meeting.description && (
         <div className="md-card" style={{ marginBottom: 14 }}>

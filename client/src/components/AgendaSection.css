@@ -1,0 +1,219 @@
+/* ==========================================================
+   Agenda section (meeting detail page)
+   ========================================================== */
+
+.ag-card {
+    background: var(--white);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+}
+
+.ag-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.ag-head h2 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.ag-total {
+    font-size: 13px;
+    color: var(--ink-2);
+}
+
+.ag-total.full {
+    color: var(--warn);
+    font-weight: 600;
+}
+
+.ag-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--line-2);
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.ag-bar-fill {
+    height: 100%;
+    background: var(--teal-500);
+}
+
+.ag-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ag-item {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 0;
+    border-top: 1px solid var(--line-2);
+}
+
+.ag-item:first-child {
+    border-top: none;
+}
+
+.ag-no {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--teal-50);
+    color: var(--teal-700);
+    font-size: 12px;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+}
+
+.ag-title {
+    font-weight: 600;
+}
+
+.ag-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-top: 2px;
+}
+
+.ag-meta a {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--teal-700);
+    font-weight: 500;
+}
+
+.ag-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.ag-icon {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--ink-2);
+    cursor: pointer;
+}
+
+.ag-icon:hover:not(:disabled) {
+    border-color: var(--teal-500);
+    color: var(--teal-700);
+}
+
+.ag-icon.danger:hover:not(:disabled) {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.ag-icon:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.ag-empty {
+    font-size: 13px;
+    color: var(--ink-3);
+    padding: 6px 0;
+}
+
+.ag-error {
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    background: var(--danger-bg);
+    color: var(--danger);
+    margin-bottom: 10px;
+}
+
+/* ---------- Add / edit form ---------- */
+
+.ag-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding-top: 12px;
+    margin-top: 6px;
+    border-top: 1px dashed var(--line);
+}
+
+.ag-form input,
+.ag-form select {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    outline: none;
+}
+
+.ag-form input:focus,
+.ag-form select:focus {
+    border-color: var(--teal-500);
+    box-shadow: 0 0 0 3px var(--teal-100);
+}
+
+.ag-form .ag-input-title {
+    flex: 2;
+    min-width: 180px;
+}
+
+.ag-form .ag-input-min {
+    width: 90px;
+}
+
+.ag-form .ag-input-url {
+    flex: 1;
+    min-width: 160px;
+}
+
+.ag-button {
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.ag-button.primary {
+    background: var(--teal-600);
+    border-color: var(--teal-600);
+    color: var(--white);
+}
+
+.ag-button.primary:hover {
+    background: var(--teal-700);
+}
+
+.ag-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
