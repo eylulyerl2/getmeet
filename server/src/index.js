@@ -1,22 +1,37 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import { pool } from "./db.js";
 import authRouter from "./routes/auth.js";
 import departmentsRouter from "./routes/departments.js";
 import meetingsRouter from "./routes/meetings.js";
+import participantsRouter from "./routes/participants.js";
 import agendaRouter from "./routes/agenda.js";
+import invitationsRouter from "./routes/invitations.js";
+import usersRouter from "./routes/users.js";
 import roomsRouter from "./routes/rooms.js";
 import locationsRouter from "./routes/locations.js";
 import adminRouter from "./routes/admin.js";
 
+// Security: refuse to start with a missing or short JWT secret,
+// because a weak secret would let someone forge login tokens
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  console.error("JWT_SECRET in server/.env must be at least 32 characters long.");
+  process.exit(1);
+}
+
 const app = express();
+
+// Security headers (for example: no "X-Powered-By: Express", no sniffing of content types)
+app.use(helmet());
 
 // Allow requests only from our React app
 app.use(cors({ origin: process.env.CLIENT_ORIGIN }));
 
-// Read JSON request bodies (e.g. { "email": "...", "password": "..." })
-app.use(express.json());
+// Read JSON request bodies (e.g. { "email": "...", "password": "..." }).
+// The size limit stops very large requests that could slow the server down.
+app.use(express.json({ limit: "100kb" }));
 
 // Health check: shows that the server runs and can reach the database
 app.get("/api/health", async (req, res) => {
@@ -32,8 +47,11 @@ app.get("/api/health", async (req, res) => {
 // API routes
 app.use("/api/auth", authRouter);
 app.use("/api/departments", departmentsRouter);
+app.use("/api/meetings/:id/participants", participantsRouter);
 app.use("/api/meetings/:id/agenda", agendaRouter);
 app.use("/api/meetings", meetingsRouter);
+app.use("/api/invitations", invitationsRouter);
+app.use("/api/users", usersRouter);
 app.use("/api/rooms", roomsRouter);
 app.use("/api/locations", locationsRouter);
 app.use("/api/admin", adminRouter);
@@ -51,6 +69,9 @@ app.use((error, req, res, next) => {
   console.error(error);
   if (error.type === "entity.parse.failed") {
     return res.status(400).json({ message: "The request body is not valid JSON." });
+  }
+  if (error.type === "entity.too.large") {
+    return res.status(413).json({ message: "The request is too large." });
   }
   res.status(500).json({ message: "Something went wrong. Please try again." });
 });
