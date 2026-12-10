@@ -6,6 +6,7 @@ import { useAuth } from "../context/auth-context";
 import { formatDate, formatTimeRange } from "../utils/dates";
 import { TYPE_LABELS } from "../utils/meetings";
 import AgendaSection from "../components/AgendaSection.jsx";
+import ParticipantsSection from "../components/ParticipantsSection.jsx";
 import "./MeetingDetailPage.css";
 
 function MeetingDetailPage() {
@@ -18,6 +19,8 @@ function MeetingDetailPage() {
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
   const [cancelling, setCancelling] = useState(false);
+  // Goes up by one when the participants change, so the agenda reloads its presenters
+  const [participantsVersion, setParticipantsVersion] = useState(0);
 
   // Load the meeting whenever the id in the address changes
   useEffect(() => {
@@ -62,7 +65,9 @@ function MeetingDetailPage() {
   const hasRoom = meeting.type !== "online";
   const hasPlatform = meeting.type !== "in_person";
 
-  // The agenda can be changed by the organizer until the meeting is over
+  // Invites and answers are possible until the meeting starts,
+  // the agenda can be changed by the organizer until the meeting is over
+  const hasStarted = new Date(meeting.startTime) <= new Date();
   const isOver = new Date(meeting.endTime) <= new Date();
   const lengthMin = Math.round((new Date(meeting.endTime) - new Date(meeting.startTime)) / 60000);
 
@@ -145,10 +150,19 @@ function MeetingDetailPage() {
         </div>
       )}
 
+      <ParticipantsSection
+        meetingId={meeting.id}
+        canChange={isOrganizer && isScheduled && !hasStarted}
+        canRespond={isScheduled && !hasStarted}
+        roomCapacity={meeting.room ? meeting.room.capacity : null}
+        onChange={() => setParticipantsVersion((version) => version + 1)}
+      />
+
       <AgendaSection
         meetingId={meeting.id}
         canEdit={isOrganizer && isScheduled && !isOver}
         lengthMin={lengthMin}
+        refreshKey={participantsVersion}
       />
 
       {meeting.description && (
