@@ -1,0 +1,318 @@
+/* ==========================================================
+   Participants section (meeting detail page)
+   ========================================================== */
+
+.ps-card {
+  background: var(--white);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+
+.ps-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.ps-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.ps-summary {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* ---------- My answer ---------- */
+
+.ps-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: var(--radius);
+  background: var(--blue-50);
+}
+
+.ps-answer-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue-700);
+  margin-right: 4px;
+}
+
+.ps-answer-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ps-answer-button:hover:not(:disabled) {
+  border-color: var(--teal-500);
+}
+
+.ps-answer-button.selected.accepted {
+  background: var(--ok-bg);
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.ps-answer-button.selected.maybe {
+  background: var(--warn-bg);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.ps-answer-button.selected.declined {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.ps-answer-button:disabled {
+  cursor: not-allowed;
+}
+
+/* ---------- List ---------- */
+
+.ps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ps-person {
+  display: grid;
+  grid-template-columns: 34px 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--line-2);
+}
+
+.ps-person:first-child {
+  border-top: none;
+}
+
+.ps-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--teal-50);
+  color: var(--teal-700);
+  font-size: 12px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+
+.ps-name {
+  font-weight: 600;
+}
+
+.ps-dept {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.ps-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ps-badge.organizer {
+  background: var(--teal-50);
+  color: var(--teal-700);
+}
+
+.ps-badge.accepted {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.ps-badge.maybe {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.ps-badge.pending {
+  background: var(--line-2);
+  color: var(--ink-2);
+}
+
+.ps-badge.declined {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.ps-remove {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.ps-remove:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ---------- Invite box ---------- */
+
+.ps-invite {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+.ps-invite-row {
+  position: relative;
+  display: flex;
+  gap: 8px;
+}
+
+.ps-search {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  outline: none;
+}
+
+.ps-search:focus {
+  border-color: var(--teal-500);
+  box-shadow: 0 0 0 3px var(--teal-100);
+}
+
+.ps-results {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin-top: 4px;
+  list-style: none;
+  padding: 4px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.ps-result {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ps-result:hover {
+  background: var(--teal-50);
+}
+
+.ps-result-mail {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.ps-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ps-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 999px;
+  background: var(--teal-50);
+  color: var(--teal-700);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ps-chip button {
+  display: grid;
+  place-items: center;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ps-send {
+  padding: 9px 16px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--teal-600);
+  color: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ps-send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ps-hint {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-top: 6px;
+}
+
+.ps-message {
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+}
+
+.ps-message.error {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.ps-message.warning {
+  background: var(--warn-bg);
+  color: var(--warn);
+}

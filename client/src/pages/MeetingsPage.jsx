@@ -7,12 +7,20 @@ import { TYPE_LABELS, describeLocation } from "../utils/meetings";
 import "./MeetingsPage.css";
 
 const TABS = [
+  { key: "invitations", label: "Invitations" },
   { key: "upcoming", label: "Upcoming" },
   { key: "past", label: "Past" },
   { key: "cancelled", label: "Cancelled" },
 ];
 
-// Which tab does a meeting belong to?
+// My answer, shown on meetings I was invited to (not on my own meetings)
+const RESPONSE_LABELS = {
+  pending: "Not answered",
+  maybe: "Maybe",
+  declined: "Declined",
+};
+
+// Which tab does a meeting belong to? (invitations come from their own list)
 function tabOf(meeting, now) {
   if (meeting.status === "cancelled") return "cancelled";
   return new Date(meeting.endTime) < now ? "past" : "upcoming";
@@ -20,25 +28,55 @@ function tabOf(meeting, now) {
 
 function MeetingsPage() {
   const [meetings, setMeetings] = useState([]);
+  const [invitations, setInvitations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [tab, setTab] = useState("upcoming");
+  const [answering, setAnswering] = useState(null); // id of the invitation being answered
+  const [reloadCount, setReloadCount] = useState(0);
 
+  // Load my meetings and my open invitations together
   useEffect(() => {
-    apiRequest("/api/meetings")
-      .then((data) => setMeetings(data.meetings))
+    Promise.all([apiRequest("/api/meetings"), apiRequest("/api/invitations")])
+      .then(([meetingData, invitationData]) => {
+        setMeetings(meetingData.meetings);
+        setInvitations(invitationData.invitations);
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, []);
+  }, [reloadCount]);
+
+  async function answer(meeting, response) {
+    setAnswering(meeting.id);
+    setError("");
+    try {
+      await apiRequest("/api/meetings/" + meeting.id + "/response", {
+        method: "PATCH",
+        body: { response },
+      });
+      setReloadCount((count) => count + 1);
+    } catch (err) {
+      // For example 409: I already accepted another meeting at this time
+      setError(meeting.title + ": " + err.message);
+    } finally {
+      setAnswering(null);
+    }
+  }
 
   if (loading) {
     return <p>Loading...</p>;
   }
 
   const now = new Date();
-  let shown = meetings.filter((meeting) => tabOf(meeting, now) === tab);
-  // Past meetings: newest first. Upcoming and cancelled: soonest first (the API order).
+  let shown =
+    tab === "invitations" ? invitations : meetings.filter((meeting) => tabOf(meeting, now) === tab);
+  // Past meetings: newest first. The other tabs: soonest first (the API order).
   if (tab === "past") shown = [...shown].reverse();
+
+  function countOf(key) {
+    if (key === "invitations") return invitations.length;
+    return meetings.filter((meeting) => tabOf(meeting, now) === key).length;
+  }
 
   return (
     <section>
@@ -63,44 +101,105 @@ function MeetingsPage() {
             onClick={() => setTab(item.key)}
           >
             {item.label}
-            <span className="meetings-count">
-              {meetings.filter((meeting) => tabOf(meeting, now) === item.key).length}
+            <span
+              className={
+                item.key === "invitations" && invitations.length > 0
+                  ? "meetings-count highlight"
+                  : "meetings-count"
+              }
+            >
+              {countOf(item.key)}
             </span>
           </button>
         ))}
       </div>
 
       {shown.length === 0 ? (
-        <p className="meetings-empty">No meetings here.</p>
+        <p className="meetings-empty">
+          {tab === "invitations" ? "No open invitations." : "No meetings here."}
+        </p>
       ) : (
         <div className="meetings-list">
-          {shown.map((meeting) => (
-            <Link
-              key={meeting.id}
-              to={"/meetings/" + meeting.id}
-              className={meeting.status === "cancelled" ? "meeting-row cancelled" : "meeting-row"}
-            >
-              <div>
-                <div className="meeting-when-date">{formatDate(meeting.startTime)}</div>
-                <div className="meeting-when-time">
-                  {formatTimeRange(meeting.startTime, meeting.endTime)}
+          {shown.map((meeting) =>
+            tab === "invitations" ? (
+              // An invitation row is not one big link, because it has its own buttons
+              <div key={meeting.id} className="meeting-row">
+                <div>
+                  <div className="meeting-when-date">{formatDate(meeting.startTime)}</div>
+                  <div className="meeting-when-time">
+                    {formatTimeRange(meeting.startTime, meeting.endTime)}
+                  </div>
+                </div>
+
+                <div>
+                  <Link to={"/meetings/" + meeting.id} className="meeting-title meeting-title-link">
+                    {meeting.title}
+                  </Link>
+                  <div className="meeting-where">
+                    <MapPin size={14} /> {describeLocation(meeting)}
+                  </div>
+                </div>
+
+                <div className="invite-actions">
+                  <button
+                    type="button"
+                    className="invite-button accept"
+                    disabled={answering === meeting.id}
+                    onClick={() => answer(meeting, "accepted")}
+                  >
+                    Accept
+                  </button>
+                  <button
+                    type="button"
+                    className="invite-button"
+                    disabled={answering === meeting.id}
+                    onClick={() => answer(meeting, "maybe")}
+                  >
+                    Maybe
+                  </button>
+                  <button
+                    type="button"
+                    className="invite-button decline"
+                    disabled={answering === meeting.id}
+                    onClick={() => answer(meeting, "declined")}
+                  >
+                    Decline
+                  </button>
                 </div>
               </div>
-
-              <div>
-                <div className="meeting-title">{meeting.title}</div>
-                <div className="meeting-where">
-                  <MapPin size={14} /> {describeLocation(meeting)}
+            ) : (
+              <Link
+                key={meeting.id}
+                to={"/meetings/" + meeting.id}
+                className={meeting.status === "cancelled" ? "meeting-row cancelled" : "meeting-row"}
+              >
+                <div>
+                  <div className="meeting-when-date">{formatDate(meeting.startTime)}</div>
+                  <div className="meeting-when-time">
+                    {formatTimeRange(meeting.startTime, meeting.endTime)}
+                  </div>
                 </div>
-              </div>
 
-              <div className="meeting-badges">
-                {meeting.status === "cancelled" && <span className="badge badge-cancelled">Cancelled</span>}
-                {meeting.isOrganizer && <span className="badge badge-organizer">Organizer</span>}
-                <span className={"badge badge-" + meeting.type}>{TYPE_LABELS[meeting.type]}</span>
-              </div>
-            </Link>
-          ))}
+                <div>
+                  <div className="meeting-title">{meeting.title}</div>
+                  <div className="meeting-where">
+                    <MapPin size={14} /> {describeLocation(meeting)}
+                  </div>
+                </div>
+
+                <div className="meeting-badges">
+                  {meeting.status === "cancelled" && <span className="badge badge-cancelled">Cancelled</span>}
+                  {meeting.isOrganizer && <span className="badge badge-organizer">Organizer</span>}
+                  {!meeting.isOrganizer && RESPONSE_LABELS[meeting.myResponse] && (
+                    <span className={"badge badge-" + meeting.myResponse}>
+                      {RESPONSE_LABELS[meeting.myResponse]}
+                    </span>
+                  )}
+                  <span className={"badge badge-" + meeting.type}>{TYPE_LABELS[meeting.type]}</span>
+                </div>
+              </Link>
+            )
+          )}
         </div>
       )}
     </section>

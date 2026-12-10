@@ -158,3 +158,70 @@
   background: var(--danger-bg);
   color: var(--danger);
 }
+
+/* ---------- Invitations (Week 3) ---------- */
+
+.meetings-tab .meetings-count.highlight {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--teal-600);
+  color: var(--white);
+  font-weight: 600;
+  text-align: center;
+}
+
+.meeting-title-link:hover {
+  color: var(--teal-700);
+}
+
+.invite-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.invite-button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.invite-button.accept {
+  background: var(--teal-600);
+  border-color: var(--teal-600);
+  color: var(--white);
+}
+
+.invite-button.decline:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.invite-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.badge-pending {
+  background: var(--line-2);
+  color: var(--ink-2);
+}
+
+.badge-maybe {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.badge-declined {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.meetings-error {
+  margin-bottom: 14px;
+}
