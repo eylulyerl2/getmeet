@@ -7,6 +7,7 @@ import authRouter from "./routes/auth.js";
 import departmentsRouter from "./routes/departments.js";
 import meetingsRouter from "./routes/meetings.js";
 import participantsRouter from "./routes/participants.js";
+import agendaRouter from "./routes/agenda.js";
 import invitationsRouter from "./routes/invitations.js";
 import usersRouter from "./routes/users.js";
 import roomsRouter from "./routes/rooms.js";
@@ -47,6 +48,7 @@ app.get("/api/health", async (req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api/departments", departmentsRouter);
 app.use("/api/meetings/:id/participants", participantsRouter);
+app.use("/api/meetings/:id/agenda", agendaRouter);
 app.use("/api/meetings", meetingsRouter);
 app.use("/api/invitations", invitationsRouter);
 app.use("/api/users", usersRouter);
