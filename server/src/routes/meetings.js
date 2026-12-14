@@ -284,6 +284,34 @@ router.put("/:id", meetingRules, handleValidation, async (req, res) => {
   }
 });
 
+// PUT /api/meetings/:id/notes - save the meeting notes (organizer, once the meeting has started)
+router.put(
+  "/:id/notes",
+  body("notes").optional({ values: "null" }).isString().withMessage("Notes must be text.")
+    .isLength({ max: 5000 }).withMessage("The notes are too long (max 5000 characters)."),
+  handleValidation,
+  async (req, res) => {
+    const meeting = await findMeeting(readId(req.params.id));
+    if (!meeting) {
+      return res.status(404).json({ message: "Meeting not found." });
+    }
+    if (meeting.organizer_id !== req.user.id) {
+      return res.status(403).json({ message: "Only the organizer can write the notes." });
+    }
+    if (meeting.status === "cancelled") {
+      return res.status(400).json({ message: "This meeting is cancelled." });
+    }
+    if (!hasStarted(meeting)) {
+      return res.status(400).json({ message: "Notes can be added once the meeting has started." });
+    }
+
+    // Empty notes are saved as NULL
+    const notes = (req.body.notes || "").trim() || null;
+    await pool.query("UPDATE meetings SET notes = $1 WHERE id = $2", [notes, meeting.id]);
+    res.json({ notes });
+  }
+);
+
 // PATCH /api/meetings/:id/cancel - cancel a meeting (organizer only)
 router.patch("/:id/cancel", async (req, res) => {
   const existing = await findMeeting(readId(req.params.id));

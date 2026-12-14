@@ -14,6 +14,8 @@ import roomsRouter from "./routes/rooms.js";
 import locationsRouter from "./routes/locations.js";
 import adminRouter from "./routes/admin.js";
 import holidaysRouter from "./routes/holidays.js";
+import actionsRouter from "./routes/actions.js";
+import actionItemsRouter from "./routes/actionItems.js";
 
 // Security: refuse to start with a missing or short JWT secret,
 // because a weak secret would let someone forge login tokens
@@ -50,6 +52,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/departments", departmentsRouter);
 app.use("/api/meetings/:id/participants", participantsRouter);
 app.use("/api/meetings/:id/agenda", agendaRouter);
+app.use("/api/meetings/:id/actions", actionsRouter);
 app.use("/api/meetings", meetingsRouter);
 app.use("/api/invitations", invitationsRouter);
 app.use("/api/users", usersRouter);
@@ -57,6 +60,7 @@ app.use("/api/rooms", roomsRouter);
 app.use("/api/locations", locationsRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/holidays", holidaysRouter);
+app.use("/api/action-items", actionItemsRouter);
 
 // Any other address under the API
 app.use((req, res) => {
