@@ -154,4 +154,67 @@ router.get("/me", requireAuth, async (req, res) => {
   }
 });
 
+// Loads one user with the department name (for the answers below)
+async function findUser(id) {
+  const result = await pool.query(
+    "SELECT u.id, u.name, u.email, u.role, u.department_id, d.name AS department_name " +
+      "FROM users u LEFT JOIN departments d ON d.id = u.department_id WHERE u.id = $1",
+    [id]
+  );
+  return result.rows[0] || null;
+}
+
+const profileRules = [
+  body("name").trim().notEmpty().withMessage("Full name is required.")
+    .isLength({ max: 100 }).withMessage("Full name is too long."),
+  body("departmentId").isInt({ min: 1 }).withMessage("Choose your department.").toInt(),
+];
+
+// PUT /api/auth/me - change my name and department (Profile page)
+// The email and the role cannot be changed here.
+router.put("/me", requireAuth, profileRules, handleValidation, async (req, res) => {
+  const { name, departmentId } = req.body;
+
+  const department = await pool.query("SELECT id FROM departments WHERE id = $1", [departmentId]);
+  if (department.rows.length === 0) {
+    return res.status(400).json({ message: "Department not found." });
+  }
+
+  await pool.query("UPDATE users SET name = $1, department_id = $2 WHERE id = $3", [
+    name,
+    departmentId,
+    req.user.id,
+  ]);
+  res.json({ user: toPublicUser(await findUser(req.user.id)) });
+});
+
+const passwordRules = [
+  body("currentPassword").isString().notEmpty().withMessage("Enter your current password."),
+  body("newPassword").isString().isLength({ min: 8 })
+    .withMessage("The new password must be at least 8 characters.").bail()
+    .custom((value, { req }) => value !== req.body.currentPassword)
+    .withMessage("The new password must be different from the current one."),
+];
+
+// PUT /api/auth/password - change my password (the current password is needed)
+router.put("/password", requireAuth, passwordRules, handleValidation, async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+
+  const result = await pool.query("SELECT password_hash FROM users WHERE id = $1", [req.user.id]);
+  const user = result.rows[0];
+
+  // Someone who finds an open laptop cannot change the password without knowing it
+  const passwordIsCorrect = user ? await bcrypt.compare(currentPassword, user.password_hash) : false;
+  if (!passwordIsCorrect) {
+    return res.status(400).json({
+      message: "Your current password is not correct.",
+      errors: [{ field: "currentPassword", message: "Your current password is not correct." }],
+    });
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+  await pool.query("UPDATE users SET password_hash = $1 WHERE id = $2", [passwordHash, req.user.id]);
+  res.json({ message: "Your password has been changed." });
+});
+
 export default router;
