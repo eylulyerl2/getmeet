@@ -214,3 +214,21 @@
   background: var(--white);
   cursor: pointer;
 }
+/* ---------- Holiday warning (only a warning, saving is allowed) ---------- */
+
+.mf-holiday {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.mf-holiday svg {
+  flex-shrink: 0;
+  color: var(--warn);
+}

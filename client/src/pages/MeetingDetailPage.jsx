@@ -7,6 +7,7 @@ import { formatDate, formatTimeRange } from "../utils/dates";
 import { TYPE_LABELS } from "../utils/meetings";
 import AgendaSection from "../components/AgendaSection.jsx";
 import ParticipantsSection from "../components/ParticipantsSection.jsx";
+import NotesAndActions from "../components/NotesAndActions.jsx";
 import "./MeetingDetailPage.css";
 
 function MeetingDetailPage() {
@@ -172,12 +173,13 @@ function MeetingDetailPage() {
         </div>
       )}
 
-      {meeting.notes && (
-        <div className="md-card">
-          <h2>Meeting notes</h2>
-          <p className="md-text">{meeting.notes}</p>
-        </div>
-      )}
+      {/* Notes and action items: the organizer adds them once the meeting has started */}
+      <NotesAndActions
+        meeting={meeting}
+        canEdit={isOrganizer && isScheduled && hasStarted}
+        hasStarted={hasStarted}
+        refreshKey={participantsVersion}
+      />
     </section>
   );
 }

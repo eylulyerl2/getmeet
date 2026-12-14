@@ -109,11 +109,12 @@ function ParticipantsSection({ meetingId, canChange, canRespond, roomCapacity, o
       });
       updateList(data.participants);
       setSelected([]);
-      // Invited, but busy at that time: a warning for the organizer
+      // Invited, but busy at that time: a warning for the organizer.
+      // Only names: the other meeting may be private (proposal 3.11).
       if (data.conflicts.length > 0) {
         setWarning(
           "Invited, but already busy at this time: " +
-            data.conflicts.map((item) => item.name + " (" + item.meetingTitle + ")").join(", ") +
+            data.conflicts.map((item) => item.name).join(", ") +
             "."
         );
       }

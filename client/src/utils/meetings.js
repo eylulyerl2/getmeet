@@ -17,3 +17,9 @@ export function describeLocation(meeting) {
   if (meeting.type === "in_person") return room;
   return room + " + " + meeting.platform;
 }
+// Status of an action item: database value and label
+export const ACTION_STATUSES = [
+  { value: "todo", label: "To do" },
+  { value: "in_progress", label: "In progress" },
+  { value: "done", label: "Done" },
+];

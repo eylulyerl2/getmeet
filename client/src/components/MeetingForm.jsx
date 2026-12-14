@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Monitor, Users, Shuffle } from "lucide-react";
+import { CalendarX, Monitor, Users, Shuffle } from "lucide-react";
 import { apiRequest } from "../api";
 import { toIso } from "../utils/dates";
 import "./MeetingForm.css";
@@ -52,6 +52,10 @@ function MeetingForm({ initial, meetingId, submitLabel, onSubmit, onCancel }) {
   const [rooms, setRooms] = useState(null); // null = not loaded for this time yet
   const [roomsError, setRoomsError] = useState("");
 
+  // Holiday check (proposal 3.3): only a warning, saving is still allowed.
+  // Kept together with its date, so an answer for an old date is never shown.
+  const [holiday, setHoliday] = useState(null); // { date, name }
+
   const timeReady = values.date && values.start && values.end && values.end > values.start;
   const showRooms = needsRoom(values.type);
 
@@ -75,6 +79,18 @@ function MeetingForm({ initial, meetingId, submitLabel, onSubmit, onCancel }) {
       })
       .catch((error) => setRoomsError(error.message));
   }, [showRooms, timeReady, values.date, values.start, values.end, meetingId]);
+
+  // Ask our server whether the chosen date is a public holiday
+  useEffect(() => {
+    if (!values.date) return;
+    const date = values.date;
+    apiRequest("/api/holidays?date=" + date)
+      .then((data) => setHoliday({ date, name: data.holiday ? data.holiday.name : null }))
+      // If the holiday service is not available, the form works without the warning
+      .catch(() => setHoliday(null));
+  }, [values.date]);
+
+  const holidayName = holiday && holiday.date === values.date ? holiday.name : null;
 
   function setField(name, value) {
     setValues((prev) => ({ ...prev, [name]: value }));
@@ -180,6 +196,14 @@ function MeetingForm({ initial, meetingId, submitLabel, onSubmit, onCancel }) {
             {errors.end && <p className="mf-error">{errors.end}</p>}
           </div>
         </div>
+        {holidayName && (
+          <p className="mf-holiday">
+            <CalendarX size={16} />
+            <span>
+              This date is a public holiday in Turkey: <b>{holidayName}</b>. You can still save the meeting.
+            </span>
+          </p>
+        )}
       </div>
 
       {/* ---------- Type and location ---------- */}

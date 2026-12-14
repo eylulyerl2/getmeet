@@ -1,0 +1,130 @@
+/* Notes and action items on the meeting page: every class starts with "na-" */
+
+.na-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 900px) {
+  .na-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.na-card {
+  background: var(--white);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+
+.na-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.na-notes {
+  width: 100%;
+  min-height: 120px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.na-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.na-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.na-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.na-add {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-2);
+}
+
+.na-add input,
+.na-add select {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.na-add > input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.na-add select {
+  flex: 1;
+  min-width: 140px;
+}
+
+.na-button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--teal-600);
+  color: var(--white);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.na-button:hover:not(:disabled) {
+  background: var(--teal-700);
+}
+
+.na-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.na-message {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.na-error {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 13px;
+}

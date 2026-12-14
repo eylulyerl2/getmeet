@@ -1,0 +1,58 @@
+/* My Action Items page: every class starts with "ap-" */
+
+.ap-head {
+  margin-bottom: 20px;
+}
+
+.ap-head h1 {
+  margin: 0 0 4px;
+}
+
+.ap-head p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.ap-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ap-card {
+  background: var(--white);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+
+.ap-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.ap-count {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--teal-50);
+  color: var(--teal-700);
+}
+
+.ap-empty {
+  color: var(--ink-3);
+}
+
+.ap-error {
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 13px;
+}
