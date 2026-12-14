@@ -16,6 +16,7 @@ import adminRouter from "./routes/admin.js";
 import holidaysRouter from "./routes/holidays.js";
 import actionsRouter from "./routes/actions.js";
 import actionItemsRouter from "./routes/actionItems.js";
+import dashboardRouter from "./routes/dashboard.js";
 
 // Security: refuse to start with a missing or short JWT secret,
 // because a weak secret would let someone forge login tokens
@@ -61,6 +62,7 @@ app.use("/api/locations", locationsRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/holidays", holidaysRouter);
 app.use("/api/action-items", actionItemsRouter);
+app.use("/api/dashboard", dashboardRouter);
 
 // Any other address under the API
 app.use((req, res) => {
