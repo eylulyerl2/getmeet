@@ -1,0 +1,132 @@
+/* Profile page: every class starts with "pf-" */
+
+.pf-head {
+  margin-bottom: 20px;
+}
+
+.pf-head h1 {
+  margin: 0 0 4px;
+}
+
+.pf-head p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.pf-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+  max-width: 900px;
+}
+
+@media (max-width: 900px) {
+  .pf-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pf-card {
+  padding: 20px 22px;
+  background: var(--white);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.pf-card h2 {
+  margin: 0 0 16px;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.pf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.pf-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.pf-field input,
+.pf-field select {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.pf-field input:focus,
+.pf-field select:focus {
+  outline: none;
+  border-color: var(--teal-500);
+}
+
+.pf-field.has-error input,
+.pf-field.has-error select {
+  border-color: var(--danger);
+}
+
+.pf-readonly {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.pf-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--danger);
+}
+
+.pf-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.pf-message {
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+
+.pf-message.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.pf-message.error {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.pf-button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--teal-600);
+  color: var(--white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pf-button:hover:not(:disabled) {
+  background: var(--teal-700);
+}
+
+.pf-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
