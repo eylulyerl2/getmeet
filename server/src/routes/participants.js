@@ -129,20 +129,20 @@ router.post("/", inviteRules, async (req, res) => {
       );
     }
 
-    // Warning only: new invitees who already accepted another meeting at this time
+    // Warning only: new invitees who already accepted another meeting at this time.
+    // Only the names are sent: the other meeting may be private (proposal 3.11).
     let conflicts = [];
     if (newIds.length > 0) {
       const busy = await client.query(
-        "SELECT DISTINCT ON (p.user_id) p.user_id, u.name, m.title " +
-          "FROM meeting_participants p " +
-          "JOIN meetings m ON m.id = p.meeting_id " +
-          "JOIN users u ON u.id = p.user_id " +
-          "WHERE p.user_id = ANY($1::int[]) AND p.response = 'accepted' AND m.status = 'scheduled' " +
-          "AND m.id <> $2 AND m.start_time < $4 AND m.end_time > $3 " +
-          "ORDER BY p.user_id, m.start_time",
+        "SELECT u.id, u.name FROM users u " +
+          "WHERE u.id = ANY($1::int[]) AND EXISTS (" +
+          "SELECT 1 FROM meeting_participants p JOIN meetings m ON m.id = p.meeting_id " +
+          "WHERE p.user_id = u.id AND p.response = 'accepted' AND m.status = 'scheduled' " +
+          "AND m.id <> $2 AND m.start_time < $4 AND m.end_time > $3) " +
+          "ORDER BY u.name",
         [newIds, meeting.id, meeting.start_time, meeting.end_time]
       );
-      conflicts = busy.rows.map((row) => ({ userId: row.user_id, name: row.name, meetingTitle: row.title }));
+      conflicts = busy.rows.map((row) => ({ userId: row.id, name: row.name }));
     }
 
     await client.query("COMMIT");
