@@ -1,0 +1,127 @@
+/* ActionItemList: every class starts with "ai-" so it does not clash with other pages */
+
+.ai-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ai-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.ai-item:last-child {
+  border-bottom: none;
+}
+
+.ai-main {
+  min-width: 0;
+}
+
+.ai-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.ai-item.done .ai-text {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+.ai-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.ai-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ai-meta .ai-overdue {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.ai-meeting {
+  color: var(--teal-700);
+  text-decoration: none;
+}
+
+.ai-meeting:hover {
+  text-decoration: underline;
+}
+
+.ai-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ai-status,
+.ai-status-badge {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+}
+
+.ai-status {
+  cursor: pointer;
+}
+
+.ai-status.todo,
+.ai-status-badge.todo {
+  background: var(--blue-50);
+  color: var(--blue-700);
+  border-color: var(--blue-100);
+}
+
+.ai-status.in_progress,
+.ai-status-badge.in_progress {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: var(--warn-bg);
+}
+
+.ai-status.done,
+.ai-status-badge.done {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: var(--ok-bg);
+}
+
+.ai-delete {
+  display: inline-flex;
+  padding: 6px;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.ai-delete:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.ai-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
