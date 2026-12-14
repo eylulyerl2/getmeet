@@ -1,0 +1,239 @@
+/* Dashboard page: every class starts with "db-" */
+
+.db-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .db-page {
+    grid-template-columns: 1fr;
+  }
+}
+
+.db-date {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.db-title {
+  margin: 2px 0 20px;
+}
+
+/* ---------- Numbers at the top ---------- */
+
+.db-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.db-stat {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 18px;
+  background: var(--white);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.db-number {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--teal-900);
+}
+
+/* ---------- Meeting lists ---------- */
+
+.db-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 20px 0 10px;
+}
+
+.db-section-head h2 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.db-section-head span {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.db-day {
+  margin: 4px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* ---------- Side cards ---------- */
+
+.db-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.db-card {
+  padding: 16px 18px;
+  background: var(--white);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.db-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.db-card-head h2 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.db-card-head span {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.db-invite {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.db-invite:last-child {
+  border-bottom: none;
+}
+
+.db-invite-title {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.db-invite-title:hover {
+  color: var(--teal-700);
+}
+
+.db-invite-meta {
+  margin: 2px 0 8px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.db-invite-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.db-button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.db-button.accept {
+  background: var(--teal-600);
+  border-color: var(--teal-600);
+  color: var(--white);
+}
+
+.db-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.db-task {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.db-check {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  accent-color: var(--teal-600);
+  cursor: pointer;
+}
+
+.db-task-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.db-task-meta {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.db-task-meta a {
+  color: var(--teal-700);
+  text-decoration: none;
+}
+
+.db-status {
+  margin-left: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.db-status.todo {
+  background: var(--blue-50);
+  color: var(--blue-700);
+}
+
+.db-status.in_progress {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.db-all {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--teal-700);
+  text-decoration: none;
+}
+
+.db-empty {
+  margin: 8px 0 14px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.db-error {
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 13px;
+}
