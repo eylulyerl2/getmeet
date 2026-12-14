@@ -236,4 +236,64 @@ router.delete("/rooms/:id", async (req, res) => {
     }
 });
 
+// ---------- Users ----------
+
+const ROLES = ["admin", "employee"];
+
+function toUser(row) {
+    return {
+        id: row.id,
+        name: row.name,
+        email: row.email,
+        role: row.role,
+        departmentId: row.department_id,
+        departmentName: row.department_name,
+    };
+}
+
+const USER_SELECT =
+    "SELECT u.id, u.name, u.email, u.role, u.department_id, d.name AS department_name " +
+    "FROM users u LEFT JOIN departments d ON d.id = u.department_id ";
+
+// GET /api/admin/users - every user with role and department (never the password hash)
+router.get("/users", async (req, res) => {
+    const result = await pool.query(USER_SELECT + "ORDER BY u.name");
+    res.json({ users: result.rows.map(toUser) });
+});
+
+const userRules = [
+    body("role").isIn(ROLES).withMessage("Role must be admin or employee."),
+    body("departmentId").isInt({ min: 1 }).withMessage("Choose a department.").toInt(),
+];
+
+// PUT /api/admin/users/:id - change a user's role and department
+router.put("/users/:id", userRules, handleValidation, async (req, res) => {
+    const id = readId(req);
+    const { role, departmentId } = req.body;
+
+    // An admin cannot take away their own admin role,
+    // so the company can never be left without an admin by mistake
+    if (id === req.user.id && role !== "admin") {
+        return res.status(400).json({ message: "You cannot remove your own admin role." });
+    }
+
+    try {
+        const result = await pool.query(
+            "UPDATE users SET role = $1, department_id = $2 WHERE id = $3",
+            [role, departmentId, id]
+        );
+        if (result.rowCount === 0) {
+            return res.status(404).json({ message: "User not found." });
+        }
+    } catch (error) {
+        if (error.code === FOREIGN_KEY_VIOLATION) {
+            return res.status(400).json({ message: "Department not found." });
+        }
+        throw error;
+    }
+
+    const updated = await pool.query(USER_SELECT + "WHERE u.id = $1", [id]);
+    res.json({ user: toUser(updated.rows[0]) });
+});
+
 export default router;
