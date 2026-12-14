@@ -20,7 +20,7 @@ router.get("/", requireAuth, async (req, res) => {
         "SELECT m.id, m.title, m.start_time, m.end_time, m.type, m.platform, " +
         "(m.meeting_link IS NOT NULL) AS link_added, " +
         "(m.briefing IS NOT NULL AND m.briefing <> '') AS has_briefing, " +
-        "(m.organizer_id = $1) AS is_organizer, " +
+        "(m.organizer_id = $1) AS is_organizer, org.name AS organizer_name, " +
         "me.response AS my_response, " +
         "r.name AS room_name, f.floor_number, b.name AS building_name, " +
         // Attendance: how many invited people accepted (the organizer counts as accepted)
@@ -32,6 +32,7 @@ router.get("/", requireAuth, async (req, res) => {
         "(SELECT COUNT(*) FROM agenda_items a " +
         " WHERE a.meeting_id = m.id AND a.material_url IS NOT NULL)::int AS material_count " +
         "FROM meetings m " +
+        "JOIN users org ON org.id = m.organizer_id " +
         "LEFT JOIN meeting_participants me ON me.meeting_id = m.id AND me.user_id = $1 " +
         "LEFT JOIN rooms r ON r.id = m.room_id " +
         "LEFT JOIN floors f ON f.id = r.floor_id " +
@@ -53,10 +54,12 @@ router.get("/", requireAuth, async (req, res) => {
 
     // Invitations waiting for my answer (only meetings that have not started)
     const invitations = await pool.query(
-        "SELECT m.id, m.title, m.start_time, m.type, u.name AS organizer_name " +
+        "SELECT m.id, m.title, m.start_time, m.end_time, m.type, m.platform, " +
+        "u.name AS organizer_name, r.name AS room_name " +
         "FROM meeting_participants p " +
         "JOIN meetings m ON m.id = p.meeting_id " +
         "JOIN users u ON u.id = m.organizer_id " +
+        "LEFT JOIN rooms r ON r.id = m.room_id " +
         "WHERE p.user_id = $1 AND p.response = 'pending' AND m.status = 'scheduled' " +
         "AND m.start_time > NOW() " +
         "ORDER BY m.start_time",
@@ -84,6 +87,7 @@ router.get("/", requireAuth, async (req, res) => {
             room: row.room_name
                 ? { name: row.room_name, floorNumber: row.floor_number, buildingName: row.building_name }
                 : null,
+            organizerName: row.organizer_name,
             isOrganizer: row.is_organizer,
             myResponse: row.is_organizer ? "accepted" : row.my_response,
             readiness: {
@@ -102,7 +106,10 @@ router.get("/", requireAuth, async (req, res) => {
             id: row.id,
             title: row.title,
             startTime: row.start_time,
+            endTime: row.end_time,
             type: row.type,
+            platform: row.platform,
+            roomName: row.room_name,
             organizerName: row.organizer_name,
         })),
         actionItems: actionItems.rows.map((row) => ({
