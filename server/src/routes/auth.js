@@ -10,10 +10,12 @@ const router = express.Router();
 
 const SALT_ROUNDS = 10;
 
-// At most 10 login attempts per IP address in 15 minutes (brute-force protection)
+// At most 10 failed login attempts per IP address in 15 minutes (brute-force protection).
+// Successful logins are not counted, so switching between accounts never locks anyone out.
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
+  skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: "Too many login attempts. Please try again in 15 minutes." },
