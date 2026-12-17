@@ -4,6 +4,8 @@ GetMeet is a corporate meeting planning platform. Employees plan meetings from s
 
 This is the final project for the **Web Programming 2026** course.
 
+**GitHub repository:** https://github.com/eylulyerl2/getmeet
+
 ## Team
 
 | Member | Role |
