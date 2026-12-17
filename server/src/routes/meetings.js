@@ -227,6 +227,25 @@ router.put("/:id", meetingRules, handleValidation, async (req, res) => {
   try {
     await client.query("BEGIN");
 
+    // Business rule: the agenda must still fit when the meeting gets shorter.
+    // The meeting row is locked, so no agenda item can be added at the same moment.
+    if (timeChanged) {
+      await client.query("SELECT id FROM meetings WHERE id = $1 FOR UPDATE", [id]);
+      const agenda = await client.query(
+        "SELECT COALESCE(SUM(duration_min), 0)::int AS total FROM agenda_items WHERE meeting_id = $1",
+        [id]
+      );
+      const newLength = Math.round((new Date(data.endTime) - new Date(data.startTime)) / 60000);
+      if (agenda.rows[0].total > newLength) {
+        await client.query("ROLLBACK");
+        return res.status(400).json({
+          message:
+            "The agenda takes " + agenda.rows[0].total + " minutes, but the meeting would only be " +
+            newLength + " minutes long. Shorten the agenda first.",
+        });
+      }
+    }
+
     if (location.roomId) {
       // The meeting's own time slot must not count as a conflict
       const check = await checkRoom(client, location.roomId, data.startTime, data.endTime, id);
